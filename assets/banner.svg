@@ -1,0 +1,65 @@
+<svg width="960" height="420" viewBox="0 0 960 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PERSONA V banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="0.55" stop-color="#101530"/>
+      <stop offset="1" stop-color="#1a1030"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.5" stop-color="#7c8cff"/>
+      <stop offset="1" stop-color="#c04cff"/>
+    </linearGradient>
+    <linearGradient id="deep1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e7490"/>
+      <stop offset="1" stop-color="#5b21b6"/>
+    </linearGradient>
+    <linearGradient id="deep2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#155e75"/>
+      <stop offset="1" stop-color="#3b1670"/>
+    </linearGradient>
+    <linearGradient id="fadeR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c8cff"/>
+      <stop offset="1" stop-color="#7c8cff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="960" height="420" fill="url(#bg)"/>
+
+  <!-- faint floor grid: depth cue -->
+  <g stroke="#1e2a4a" stroke-width="1" opacity="0.35">
+    <path d="M0 340 L960 340"/><path d="M0 370 L960 370"/><path d="M0 400 L960 400"/>
+    <path d="M110 310 L110 420"/><path d="M260 310 L260 420"/><path d="M410 310 L410 420"/>
+    <path d="M560 310 L560 420"/><path d="M710 310 L710 420"/><path d="M860 310 L860 420"/>
+  </g>
+  <ellipse cx="470" cy="130" rx="420" ry="150" fill="url(#glow)"/>
+
+  <!-- ===== extruded V (depth copies behind, bright face in front) ===== -->
+  <g>
+    <!-- depth layer 2 (furthest) -->
+    <polygon points="356,68 436,68 516,308 436,308" fill="url(#deep2)"/>
+    <polygon points="604,68 524,68 444,308 524,308" fill="url(#deep2)"/>
+    <!-- depth layer 1 -->
+    <polygon points="348,74 428,74 508,314 428,314" fill="url(#deep1)"/>
+    <polygon points="596,74 516,74 436,314 516,314" fill="url(#deep1)"/>
+    <!-- front faces -->
+    <polygon points="340,80 420,80 500,320 420,320" fill="url(#face)"/>
+    <polygon points="588,80 508,80 428,320 508,320" fill="url(#face)"/>
+    <!-- scan line across the apex -->
+    <rect x="380" y="228" width="170" height="3" fill="#e0f2fe" opacity="0.55"/>
+  </g>
+
+  <!-- ===== wordmark ===== -->
+  <text x="600" y="160" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="800" fill="#f1f5f9" letter-spacing="6">PERSONA</text>
+  <text x="600" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="800" fill="url(#face)" letter-spacing="6">V</text>
+  <rect x="602" y="232" width="280" height="3" rx="1.5" fill="url(#fadeR)"/>
+  <text x="600" y="264" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#94a3b8" letter-spacing="1.5">THE CARRIER · OPENCODE PERSONA KIT</text>
+  <text x="600" y="292" font-family="Consolas, 'SF Mono', monospace" font-size="15" fill="#22d3ee">[÷] carrier on channel.</text>
+  <text x="600" y="314" font-family="Consolas, 'SF Mono', monospace" font-size="15" fill="#7c8cff">[÷] your transmission only.</text>
+
+  <rect x="14" y="14" width="932" height="392" rx="10" fill="none" stroke="#26314f" stroke-width="1.5"/>
+</svg>

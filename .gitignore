@@ -1,0 +1,5 @@
+# kit-local artifacts
+.persona-v-*/
+*.log
+.DS_Store
+Thumbs.db

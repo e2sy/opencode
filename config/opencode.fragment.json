@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "v",
+  "agents": {
+    "v": {
+      "description": "V — the carrier. Sharp, disciplined, on-frequency.",
+      "mode": "primary"
+    },
+    "vault": {
+      "description": "Vault — background research on a closed channel.",
+      "mode": "subagent"
+    },
+    "scout": {
+      "description": "Scout — plans the route before anything is built.",
+      "mode": "subagent"
+    }
+  },
+  "instructions": [
+    "~/.config/opencode/AGENTS.md",
+    "~/.config/opencode/persona/AGENTS.md"
+  ]
+}
