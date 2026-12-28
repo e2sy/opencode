@@ -43,7 +43,8 @@ done < "$BACKUP_DIR/manifest.list"
 for f in v scout vault forge probe warden; do rm -f "$OCHOME/agents/$f.md" "$OCHOME/agent/$f.md"; done
 for c in vkey vbench vship vfast vplan vreview vfix vmap; do rm -f "$OCHOME/commands/$c.md" "$OCHOME/command/$c.md"; done
 rm -f "$OCHOME/persona/AGENTS.md"
-rmdir "$OCHOME/persona" "$OCHOME/agents" "$OCHOME/commands" 2>/dev/null || true
+rm -rf "$OCHOME/skills/browser"
+rmdir "$OCHOME/persona" "$OCHOME/agents" "$OCHOME/commands" "$OCHOME/skills" 2>/dev/null || true
 
 # kit-created global AGENTS.md (no pre-install backup): remove only if verifiably ours
 if [ ! -e "$BACKUP_DIR/AGENTS.md" ] && [ -f "$OCHOME/AGENTS.md" ]; then
@@ -71,6 +72,15 @@ for key in ("agents",):
         for gid in ("v", "scout", "vault", "forge", "probe", "warden"):
             if gid in a: del a[gid]; changed = True
         if not a: del cfg[key]; changed = True
+mcp = cfg.get("mcp")
+if isinstance(mcp, dict):
+    servers = mcp.get("servers")
+    if isinstance(servers, dict) and "browse" in servers:
+        del servers["browse"]; changed = True
+        if not servers: del mcp["servers"]
+    if "browse" in mcp:
+        del mcp["browse"]; changed = True
+    if not mcp: del cfg["mcp"]
 instr = cfg.get("instructions")
 if isinstance(instr, list):
     kept = [i for i in instr if "persona" not in str(i) and not str(i).rstrip("/").endswith(("/.config/opencode/AGENTS.md", "/config/opencode/AGENTS.md"))]

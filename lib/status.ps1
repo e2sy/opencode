@@ -55,6 +55,38 @@ if (Test-Path -LiteralPath $jsonPath) {
     Write-Host '  [miss] config       no opencode.json' -ForegroundColor Red
 }
 
+# --- browser tool (browse MCP) ---
+$browseBin = $null
+$bcmd = Get-Command browse -ErrorAction SilentlyContinue
+if ($bcmd) { $browseBin = $bcmd.Source }
+foreach ($cand in @((Join-Path $HOME '.local\bin\browse.exe'))) {
+    if (-not $browseBin -and (Test-Path -LiteralPath $cand)) { $browseBin = $cand }
+}
+if ($browseBin) {
+    Write-Host "  [ok]   browser      browse binary present ($browseBin)" -ForegroundColor Green
+} else {
+    Write-Host '  [warn] browser      browse binary missing (run install or https://opencode.ai/browse)' -ForegroundColor Yellow
+}
+$mcpOk = $false
+if (Test-Path -LiteralPath $jsonPath) {
+    try {
+        $bc = Get-Content -LiteralPath $jsonPath -Raw | ConvertFrom-Json
+        if ($bc.mcp -and $bc.mcp.servers -and $bc.mcp.servers.PSObject.Properties.Name -contains 'browse') { $mcpOk = $true }
+        elseif ($bc.mcp -and $bc.mcp.PSObject.Properties.Name -contains 'browse') { $mcpOk = $true }
+    } catch { }
+}
+if ($mcpOk) {
+    Write-Host '  [ok]   browser      browse MCP registered in opencode.json' -ForegroundColor Green
+} else {
+    Write-Host '  [warn] browser      browse MCP not registered in opencode.json' -ForegroundColor Yellow
+}
+$browseSkill = Join-Path $OcHome 'skills\browser\SKILL.md'
+if (Test-Path -LiteralPath $browseSkill) {
+    Write-Host '  [ok]   browser      skills/browser/SKILL.md present' -ForegroundColor Green
+} else {
+    Write-Host '  [warn] browser      skills/browser/SKILL.md missing' -ForegroundColor Yellow
+}
+
 if (Test-Path (Join-Path $OcHome '.persona-v-install.json')) {
     Write-Host '  [ok]   stamp        install stamp present' -ForegroundColor Green
 } else {

@@ -50,6 +50,9 @@ The global `AGENTS.md` shipped in this kit carries the **EXPLOIT ARC bench sheet
 | `/vreview` command | `commands/vreview.md` | Warden reviews the working diff. |
 | `/vfix` command | `commands/vfix.md` | Probe the failure → forge the fix → probe again. |
 | `/vmap` command | `commands/vmap.md` | Parallel terrain survey of the codebase, compressed output. |
+| `/vbrowse` command | `commands/vbrowse.md` | Drive the real browser through the `browse` MCP server. |
+| Browser skill | `skills/browser/SKILL.md` | Channel rules for `browse_*` tools — snapshot, act, verify, handoff. |
+| Browse setup | `lib/ensure-browse.ps1` · `.sh` | Finds or installs `browse`, merges `mcp.servers.browse` into `opencode.json`. |
 | Config fragment | `config/opencode.fragment.json` | Sets `default_agent`, registers all six agents, pins instruction files. |
 | Installers | `Setup.bat` · `install.sh` | One operator entry point per platform. Backup → copy → merge → verify. |
 
@@ -91,7 +94,7 @@ The installer sweeps every `persona/*.md` into `agents/` and every `commands/*.m
 ./install.sh
 ```
 
-Both paths do the same four things: **back up** everything they touch, **copy** the persona files, **merge** the config fragment into `opencode.json` (your existing keys are preserved — merged, never clobbered), and **verify** the result.
+Both paths do the same five things: **back up** everything they touch, **copy** the persona files, **merge** the config fragment into `opencode.json` (your existing keys are preserved — merged, never clobbered), **wire the browser tool** (`browse` binary + `mcp.servers.browse` + `skills/browser`), and **verify** the result.
 
 The menu (`Setup.bat`, or `lib/menu.sh` on POSIX) is single-keypress: press a key and it happens — no Enter.
 
@@ -107,6 +110,39 @@ The menu (`Setup.bat`, or `lib/menu.sh` on POSIX) is single-keypress: press a ke
 | `/vreview [scope]` | Warden reviews the working diff. |
 | `/vfix <failure>` | Probe the failure → forge the fix → probe again. |
 | `/vmap [area]` | Parallel terrain survey, compressed output. |
+| `/vbrowse <task>` | Drive the real browser through the `browse` MCP channel. |
+
+## Browser tool — OpenCode + Arcode, Windows + Linux
+
+The kit wires the [`browse`](https://opencode.ai/browse) MCP server so every
+agent gets real-browser tools (`browse_navigate`, `browse_snapshot`,
+`browse_click`, `browse_fill`, `browse_screenshot`, `browse_handoff`, …) in
+OpenCode and in Arcode — both engines read the same
+`~/.config/opencode/opencode.json`, `~/.config/opencode/skills`, and
+`~/.config/opencode/AGENTS.md` on Windows and Linux.
+
+What the installer does on each platform:
+
+- **Windows** (`lib/ensure-browse.ps1`) — finds `browse.exe` on PATH,
+  `%USERPROFILE%\.local\bin`, or winget links; if absent, pulls the official
+  installer (`https://opencode.ai/browse/install.ps1 --no-setup`). Registers
+  `mcp.servers.browse` with the resolved absolute command, `pool: true`,
+  `OPENCODE_BROWSER_RUNTIME=auto-update`, and installs
+  `skills/browser/SKILL.md`.
+- **Linux / macOS** (`lib/ensure-browse.sh`) — finds `browse` on PATH,
+  `$XDG_BIN_HOME`, or `~/.local/bin`; if absent, runs the official installer
+  (`https://opencode.ai/browse/install --no-setup`). Same MCP entry and skill.
+
+One-time browser pairing (per user, per browser): install the
+[browse extension](https://chromewebstore.google.com/detail/mfnicocicmmlkpjnaffgihfjhdgjkdjg),
+then run `browse install` once and click Connect. Check state any time with
+`browse status`. Firefox-family browsers work over WebDriver BiDi with
+`browse install --firefox`.
+
+Offline or locked-down machine: set `BROWSE_AUTO_INSTALL=0` to skip the
+download; the MCP entry is still written with the PATH fallback `browse`, so it
+starts working the moment a `browse` binary is on PATH. `browse status` and
+agent tools are reported by the installer's verify pass and by `/vbench`.
 
 ## Uninstall
 

@@ -62,6 +62,43 @@ else
     mark bad "config" "no opencode.json"
 fi
 
+# --- browser tool (browse MCP) ---
+browse_bin=""
+if command -v browse >/dev/null 2>&1; then
+    browse_bin="$(command -v browse)"
+elif [ -x "${XDG_BIN_HOME:-$HOME/.local/bin}/browse" ]; then
+    browse_bin="${XDG_BIN_HOME:-$HOME/.local/bin}/browse"
+elif [ -x "$HOME/.local/bin/browse" ]; then
+    browse_bin="$HOME/.local/bin/browse"
+fi
+if [ -n "$browse_bin" ]; then
+    mark good "browser" "browse binary present ($browse_bin)"
+else
+    mark warn "browser" "browse binary missing (run install or https://opencode.ai/browse)"
+fi
+if [ -f "$OCHOME/opencode.json" ]; then
+    if python3 - "$OCHOME/opencode.json" <<'PY' 2>/dev/null
+import json, sys
+try:
+    c = json.load(open(sys.argv[1], encoding='utf-8-sig'))
+except Exception:
+    sys.exit(1)
+m = c.get('mcp') or {}
+ok = isinstance(m.get('servers'), dict) and 'browse' in m['servers'] or 'browse' in m
+sys.exit(0 if ok else 1)
+PY
+    then
+        mark good "browser" "browse MCP registered in opencode.json"
+    else
+        mark warn "browser" "browse MCP not registered in opencode.json"
+    fi
+fi
+if [ -f "$OCHOME/skills/browser/SKILL.md" ]; then
+    mark good "browser" "skills/browser/SKILL.md present"
+else
+    mark warn "browser" "skills/browser/SKILL.md missing"
+fi
+
 if [ -f "$OCHOME/.persona-v-install.json" ]; then
     mark good "stamp" "install stamp present"
 else

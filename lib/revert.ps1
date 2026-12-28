@@ -38,6 +38,7 @@ foreach ($c in @('vkey', 'vbench', 'vship', 'vfast', 'vplan', 'vreview', 'vfix',
     foreach ($d in @('commands', 'command')) { Remove-Item -LiteralPath (Join-Path $OcHome "$d\$c.md") -Force -ErrorAction SilentlyContinue }
 }
 Remove-Item -LiteralPath (Join-Path $OcHome 'persona\AGENTS.md') -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $OcHome 'skills\browser') -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($d in @('persona', 'agents', 'agent', 'commands', 'command')) {
     $p = Join-Path $OcHome $d
     if ((Test-Path -LiteralPath $p) -and -not (Get-ChildItem -LiteralPath $p -ErrorAction SilentlyContinue)) {
@@ -72,7 +73,23 @@ if (-not (Test-Path (Join-Path $backupDir 'opencode.json')) -and (Test-Path -Lit
                         $cfg.$pk.PSObject.Properties.Remove($gid); $dirty = $true
                     }
                 }
+                if (@($cfg.$pk.PSObject.Properties).Count -eq 0) {
+                    $cfg.PSObject.Properties.Remove($pk)
+                }
             }
+        }
+        if ($cfg.PSObject.Properties.Name -contains 'mcp' -and $cfg.mcp) {
+            $m = $cfg.mcp
+            if ($m.PSObject.Properties.Name -contains 'servers' -and $m.servers) {
+                if ($m.PSObject.Properties.Name -contains 'servers' -and $m.servers.PSObject.Properties.Name -contains 'browse') {
+                    $m.servers.PSObject.Properties.Remove('browse'); $dirty = $true
+                }
+                if (@($m.servers.PSObject.Properties).Count -eq 0) { $m.PSObject.Properties.Remove('servers') }
+            }
+            if ($m.PSObject.Properties.Name -contains 'browse') {
+                $m.PSObject.Properties.Remove('browse'); $dirty = $true
+            }
+            if (@($m.PSObject.Properties).Count -eq 0) { $cfg.PSObject.Properties.Remove('mcp') }
         }
         if ($cfg.PSObject.Properties.Name -contains 'instructions') {
             $kept = @($cfg.instructions | Where-Object {

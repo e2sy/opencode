@@ -11,6 +11,7 @@ $ErrorActionPreference = 'Stop'
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $backupDir = Join-Path $BackupRoot $stamp
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+New-Item -ItemType File -Force -Path (Join-Path $backupDir 'manifest.list') | Out-Null
 
 function Backup-IfExists([string]$Rel) {
     $src = Join-Path $OcHome $Rel
@@ -67,8 +68,23 @@ foreach ($src in (Get-ChildItem -LiteralPath (Join-Path $KitRoot 'commands') -Fi
 }
 Write-Host "[ok] commands: $(($cmdNames | ForEach-Object { "/$_" }) -join ', ')"
 
+# --- skills (browser skill for the browse MCP channel) ---
+$skillNames = @()
+$skillSrc = Join-Path $KitRoot 'skills'
+if (Test-Path -LiteralPath $skillSrc) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $OcHome 'skills') | Out-Null
+    foreach ($dir in (Get-ChildItem -LiteralPath $skillSrc -Directory)) {
+        Copy-Item -LiteralPath $dir.FullName -Destination (Join-Path $OcHome "skills\$($dir.Name)") -Recurse -Force
+        $skillNames += $dir.Name
+    }
+}
+Write-Host "[ok] skills: $($skillNames -join ', ')"
+
 # --- config merge ---
 & (Join-Path $KitRoot 'lib\merge-config.ps1') -OcHome $OcHome -FragmentPath (Join-Path $KitRoot 'config\opencode.fragment.json')
+
+# --- browser tool: browse binary + MCP entry (shared by OpenCode & Arcode) ---
+& (Join-Path $KitRoot 'lib\ensure-browse.ps1') -OcHome $OcHome
 
 # --- install stamp ---
 [ordered]@{ kit = 'persona-v'; installed = $stamp; kitRoot = $KitRoot } | ConvertTo-Json |

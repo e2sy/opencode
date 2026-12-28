@@ -14,6 +14,8 @@ do not modify anything.
 4. Global: does `~/.config/opencode/AGENTS.md` exist?
 5. Config: does `opencode.json` set `default_agent` to `v` and list the six
    agents (`v`, `scout`, `vault`, `forge`, `probe`, `warden`)?
+6. Browser: is `mcp.servers.browse` registered in `opencode.json`, is the
+   `browse` binary resolvable, and does `skills/browser/SKILL.md` exist?
 
 Report each check with a one-line verdict — present or missing — then close
 with `[V] bench verified.` or `[V] bench incomplete — run Setup.bat / install.sh.`

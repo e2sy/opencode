@@ -64,11 +64,28 @@ for src in "$KIT_ROOT"/commands/*.md; do
 done
 msg "commands installed: $cmd_count"
 
+# --- 3b. skills (browser skill for the browse MCP channel) ---
+skill_count=0
+if [ -d "$KIT_ROOT/skills" ]; then
+    install -d "$OCHOME/skills"
+    for src in "$KIT_ROOT"/skills/*; do
+        [ -d "$src" ] || continue
+        s="$(basename "$src")"
+        rm -rf "$OCHOME/skills/$s"
+        cp -a "$src" "$OCHOME/skills/$s"
+        skill_count=$((skill_count + 1))
+    done
+fi
+msg "skills installed: $skill_count"
+
 # --- 4. config merge ---
 FRAG="$OCHOME/.persona-v.fragment.json"
 cp "$KIT_ROOT/config/opencode.fragment.json" "$FRAG"
 bash "$KIT_ROOT/lib/merge-config.sh" "$OCHOME" "$FRAG"
 rm -f "$FRAG"
+
+# --- 4b. browser tool: browse binary + MCP entry (shared by OpenCode & Arcode) ---
+bash "$KIT_ROOT/lib/ensure-browse.sh" "$OCHOME"
 
 # --- 5. install stamp ---
 printf '{"kit":"persona-v","installed":"%s","kitRoot":"%s"}\n' "$STAMP" "$KIT_ROOT" \
