@@ -10,11 +10,11 @@ if (Test-Path -LiteralPath $vAgent) {
     Write-Host '  [miss] agent        agents/v.md MISSING' -ForegroundColor Red
 }
 
-foreach ($f in @('vault', 'scout')) {
+foreach ($f in @('scout', 'vault', 'forge', 'probe', 'warden')) {
     if (Test-Path (Join-Path $OcHome "agents\$f.md")) { Write-Host "  [ok]   subagent     $f present" -ForegroundColor Green }
     else { Write-Host "  [warn] subagent     $f missing" -ForegroundColor Yellow }
 }
-foreach ($c in @('vkey', 'vbench')) {
+foreach ($c in @('vkey', 'vbench', 'vship', 'vfast', 'vplan', 'vreview', 'vfix', 'vmap')) {
     if (Test-Path (Join-Path $OcHome "commands\$c.md")) { Write-Host "  [ok]   command      /$c present" -ForegroundColor Green }
     else { Write-Host "  [warn] command      /$c missing" -ForegroundColor Yellow }
 }
@@ -22,7 +22,7 @@ foreach ($c in @('vkey', 'vbench')) {
 $agentsMd = Join-Path $OcHome 'AGENTS.md'
 if (Test-Path -LiteralPath $agentsMd) {
     $raw = [System.IO.File]::ReadAllText($agentsMd)
-    if ($raw -match 'the carrier') {
+    if ($raw -match 'the carrier|the bench') {
         Write-Host '  [ok]   global       AGENTS.md carries the V persona' -ForegroundColor Green
     } else {
         Write-Host '  [warn] global       AGENTS.md exists but is not V''s (operator copy kept)' -ForegroundColor Yellow
@@ -35,8 +35,19 @@ $jsonPath = Join-Path $OcHome 'opencode.json'
 if (Test-Path -LiteralPath $jsonPath) {
     try {
         $cfg = Get-Content -LiteralPath $jsonPath -Raw | ConvertFrom-Json
-        if ($cfg.default_agent -eq 'v') { Write-Host '  [ok]   config       default_agent = v' -ForegroundColor Green }
-        else { Write-Host '  [warn] config       default_agent not set to v' -ForegroundColor Yellow }
+        $registered = @()
+        if ($cfg.PSObject.Properties.Name -contains 'agents' -and $cfg.agents) {
+            $registered = @($cfg.agents.PSObject.Properties.Name)
+        }
+        $need = @('v', 'scout', 'vault', 'forge', 'probe', 'warden')
+        $missing = @($need | Where-Object { $registered -notcontains $_ })
+        if ($cfg.default_agent -eq 'v' -and $missing.Count -eq 0) {
+            Write-Host '  [ok]   config       default_agent = v, 6 agents registered' -ForegroundColor Green
+        } elseif ($cfg.default_agent -eq 'v') {
+            Write-Host "  [warn] config       default_agent = v, missing agents: $($missing -join ', ')" -ForegroundColor Yellow
+        } else {
+            Write-Host '  [warn] config       default_agent not set to v' -ForegroundColor Yellow
+        }
     } catch {
         Write-Host '  [warn] config       opencode.json unreadable' -ForegroundColor Yellow
     }

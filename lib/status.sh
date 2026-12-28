@@ -22,18 +22,18 @@ else
     mark bad "agent" "agents/v.md MISSING"
 fi
 
-for f in vault scout; do
+for f in scout vault forge probe warden; do
     if [ -f "$OCHOME/agents/$f.md" ]; then mark good "subagent" "$f present"
     else mark warn "subagent" "$f missing"; fi
 done
 
-for c in vkey vbench; do
+for c in vkey vbench vship vfast vplan vreview vfix vmap; do
     if [ -f "$OCHOME/commands/$c.md" ]; then mark good "command" "/$c present"
     else mark warn "command" "/$c missing"; fi
 done
 
 if [ -f "$OCHOME/AGENTS.md" ]; then
-    if grep -q "the carrier" "$OCHOME/AGENTS.md" 2>/dev/null; then
+    if grep -qE "the carrier|the bench" "$OCHOME/AGENTS.md" 2>/dev/null; then
         mark good "global" "AGENTS.md carries the V persona"
     else
         mark warn "global" "AGENTS.md exists but is not V's (operator copy kept)"
@@ -43,14 +43,20 @@ else
 fi
 
 if [ -f "$OCHOME/opencode.json" ]; then
-    if python3 -c "
-import json,sys
-try: c=json.load(open('$OCHOME/opencode.json'))
-except Exception: sys.exit(1)
-sys.exit(0 if c.get('default_agent')=='v' else 1)" 2>/dev/null; then
-        mark good "config" "default_agent = v"
+    if python3 - "$OCHOME/opencode.json" <<'PY' 2>/dev/null
+import json, sys
+try:
+    c = json.load(open(sys.argv[1], encoding='utf-8-sig'))
+except Exception:
+    sys.exit(1)
+agents = set(((c.get('agents') or {}) | (c.get('agent') or {})).keys())
+need = {'v', 'scout', 'vault', 'forge', 'probe', 'warden'}
+sys.exit(0 if c.get('default_agent') == 'v' and need <= agents else 1)
+PY
+    then
+        mark good "config" "default_agent = v · 6 agents registered"
     else
-        mark warn "config" "default_agent not set to v"
+        mark warn "config" "default_agent or agents registry incomplete"
     fi
 else
     mark bad "config" "no opencode.json"

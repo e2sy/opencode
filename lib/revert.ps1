@@ -31,10 +31,10 @@ foreach ($rel in (Get-Content -LiteralPath $manifestPath)) {
 }
 
 # kit files on a fresh-machine install (no pre-install backup of these dirs)
-foreach ($f in @('v', 'vault', 'scout')) {
+foreach ($f in @('v', 'scout', 'vault', 'forge', 'probe', 'warden')) {
     foreach ($d in @('agents', 'agent')) { Remove-Item -LiteralPath (Join-Path $OcHome "$d\$f.md") -Force -ErrorAction SilentlyContinue }
 }
-foreach ($c in @('vkey', 'vbench')) {
+foreach ($c in @('vkey', 'vbench', 'vship', 'vfast', 'vplan', 'vreview', 'vfix', 'vmap')) {
     foreach ($d in @('commands', 'command')) { Remove-Item -LiteralPath (Join-Path $OcHome "$d\$c.md") -Force -ErrorAction SilentlyContinue }
 }
 Remove-Item -LiteralPath (Join-Path $OcHome 'persona\AGENTS.md') -Force -ErrorAction SilentlyContinue
@@ -49,7 +49,7 @@ foreach ($d in @('persona', 'agents', 'agent', 'commands', 'command')) {
 $agentsMd = Join-Path $OcHome 'AGENTS.md'
 if (-not (Test-Path (Join-Path $backupDir 'AGENTS.md')) -and (Test-Path -LiteralPath $agentsMd)) {
     try {
-        if ([System.IO.File]::ReadAllText($agentsMd) -match 'the carrier') {
+        if ([System.IO.File]::ReadAllText($agentsMd) -match 'the carrier|the bench') {
             Remove-Item -LiteralPath $agentsMd -Force
             Write-Host '[removed] AGENTS.md (kit-created, no pre-install backup)'
         }
@@ -67,7 +67,7 @@ if (-not (Test-Path (Join-Path $backupDir 'opencode.json')) -and (Test-Path -Lit
         }
         foreach ($pk in @('agents', 'agent')) {
             if ($cfg.PSObject.Properties.Name -contains $pk -and $cfg.$pk) {
-                foreach ($gid in @('v', 'vault', 'scout')) {
+                foreach ($gid in @('v', 'scout', 'vault', 'forge', 'probe', 'warden')) {
                     if ($cfg.$pk.PSObject.Properties.Name -contains $gid) {
                         $cfg.$pk.PSObject.Properties.Remove($gid); $dirty = $true
                     }

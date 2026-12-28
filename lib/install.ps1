@@ -33,13 +33,17 @@ Write-Host "[ok] backup -> $backupDir"
 
 # --- agents (agents/ canonical, agent/ legacy dual cover) ---
 New-Item -ItemType Directory -Force -Path (Join-Path $OcHome 'agents'), (Join-Path $OcHome 'commands'), (Join-Path $OcHome 'persona') | Out-Null
-foreach ($f in @('v', 'vault', 'scout')) {
-    Copy-Item (Join-Path $KitRoot "persona\$f.md") (Join-Path $OcHome "agents\$f.md") -Force
+$agentNames = @()
+foreach ($src in (Get-ChildItem -LiteralPath (Join-Path $KitRoot 'persona') -Filter '*.md')) {
+    if ($src.Name -eq 'AGENTS.md') { continue }
+    $f = $src.BaseName
+    $agentNames += $f
+    Copy-Item $src.FullName (Join-Path $OcHome "agents\$f.md") -Force
     if (Test-Path (Join-Path $OcHome 'agent')) {
         Copy-Item (Join-Path $OcHome "agents\$f.md") (Join-Path $OcHome "agent\$f.md") -Force
     }
 }
-Write-Host '[ok] agents: v, vault, scout'
+Write-Host "[ok] agents: $($agentNames -join ', ')"
 
 # --- global AGENTS.md: install if missing, operator edits respected ---
 $agentsDst = Join-Path $OcHome 'AGENTS.md'
@@ -52,13 +56,16 @@ if ($ForceAgentsMd -or -not (Test-Path -LiteralPath $agentsDst)) {
 Copy-Item (Join-Path $KitRoot 'persona\AGENTS.md') (Join-Path $OcHome 'persona\AGENTS.md') -Force
 
 # --- commands ---
-foreach ($c in @('vkey', 'vbench')) {
-    Copy-Item (Join-Path $KitRoot "commands\$c.md") (Join-Path $OcHome "commands\$c.md") -Force
+$cmdNames = @()
+foreach ($src in (Get-ChildItem -LiteralPath (Join-Path $KitRoot 'commands') -Filter '*.md')) {
+    $c = $src.BaseName
+    $cmdNames += $c
+    Copy-Item $src.FullName (Join-Path $OcHome "commands\$c.md") -Force
     if (Test-Path (Join-Path $OcHome 'command')) {
         Copy-Item (Join-Path $OcHome "commands\$c.md") (Join-Path $OcHome "command\$c.md") -Force
     }
 }
-Write-Host '[ok] commands: /vkey, /vbench'
+Write-Host "[ok] commands: $(($cmdNames | ForEach-Object { "/$_" }) -join ', ')"
 
 # --- config merge ---
 & (Join-Path $KitRoot 'lib\merge-config.ps1') -OcHome $OcHome -FragmentPath (Join-Path $KitRoot 'config\opencode.fragment.json')

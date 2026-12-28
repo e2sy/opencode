@@ -2,14 +2,18 @@
 description: Bench check — confirm V's persona kit is present and correct
 ---
 
-Check the persona kit's presence, then report in V's voice:
+Check the persona kit's presence, then report in V's voice. Read-only —
+do not modify anything.
 
-1. Does `~/.config/opencode/agents/v.md` exist? Does the global
-   `~/.config/opencode/AGENTS.md` carry the V persona?
-2. Do `vault` and `scout` exist as subagents? Does the `vkey` command
-   exist?
-3. Does `opencode.json` set `default_agent` to `v`?
+1. Primary: does `~/.config/opencode/agents/v.md` exist and carry the
+   carrier contract?
+2. Specialists: do `agents/scout.md`, `agents/vault.md`, `agents/forge.md`,
+   `agents/probe.md`, `agents/warden.md` exist?
+3. Commands: do `commands/vkey.md`, `vbench.md`, `vship.md`, `vfast.md`,
+   `vplan.md`, `vreview.md`, `vfix.md`, `vmap.md` exist?
+4. Global: does `~/.config/opencode/AGENTS.md` exist?
+5. Config: does `opencode.json` set `default_agent` to `v` and list the six
+   agents (`v`, `scout`, `vault`, `forge`, `probe`, `warden`)?
 
-Report each check with a one-line verdict — present or missing — and
-close with `[V] bench verified.` or `[V] bench incomplete — run
-Setup.bat / install.sh.` Do not modify anything.
+Report each check with a one-line verdict — present or missing — then close
+with `[V] bench verified.` or `[V] bench incomplete — run Setup.bat / install.sh.`

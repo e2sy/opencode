@@ -6,12 +6,24 @@
       "description": "V — the carrier. Sharp, disciplined, on-frequency.",
       "mode": "primary"
     },
+    "scout": {
+      "description": "Scout — plans the route before anything is built.",
+      "mode": "subagent"
+    },
     "vault": {
       "description": "Vault — background research on a closed channel.",
       "mode": "subagent"
     },
-    "scout": {
-      "description": "Scout — plans the route before anything is built.",
+    "forge": {
+      "description": "Forge — builds one scoped task end to end.",
+      "mode": "subagent"
+    },
+    "probe": {
+      "description": "Probe — runs the gate and reports evidence.",
+      "mode": "subagent"
+    },
+    "warden": {
+      "description": "Warden — reviews the diff before it ships.",
       "mode": "subagent"
     }
   },

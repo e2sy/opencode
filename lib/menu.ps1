@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$KitRoot
 )
 
-$Persona = 'V - the carrier'
+$Persona = 'EXPLOIT ARC'
 $OcHome = Join-Path $env:USERPROFILE '.config\opencode'
 $BackupRoot = Join-Path $OcHome '.persona-v-backups'
 $ErrorActionPreference = 'Continue'
@@ -27,11 +27,11 @@ try {
     if ($raw.WindowSize.Width -lt 100) { $raw.WindowSize = New-Object System.Management.Automation.Host.Size(100, 34) }
 } catch { }
 
-$P_KEY  = "${E}[38;2;0;220;255m"
-$P_TXT  = "${E}[38;2;205;212;228m"
-$P_DIM  = "${E}[38;2;105;115;138m"
-$P_OK   = "${E}[38;2;80;240;170m"
-$P_WARN = "${E}[38;2;255;200;90m"
+$P_KEY  = "${E}[38;2;255;42;42m"
+$P_TXT  = "${E}[38;2;238;214;214m"
+$P_DIM  = "${E}[38;2;168;96;96m"
+$P_OK   = "${E}[38;2;255;90;90m"
+$P_WARN = "${E}[38;2;255;150;90m"
 $P_R    = "${E}[0m"
 
 function Read-Key { return [System.Console]::ReadKey($true).KeyChar.ToString().ToLower() }
@@ -39,32 +39,39 @@ function Read-Key { return [System.Console]::ReadKey($true).KeyChar.ToString().T
 function Write-Banner {
     Clear-Host
     Write-Host ''
-    # PERSONA V block letters, cyan -> violet gradient
+    # EXPLOIT ARC block letters, blood red gradient
     $font = @{
-        'P' = @('01110','10001','10001','10001','10001','01110')
         'E' = @('11111','10000','11110','10000','10000','11111')
-        'R' = @('11110','10001','10001','11110','10100','10010')
-        'S' = @('01111','10000','01110','00001','00001','01110')
+        'X' = @('10001','10001','01010','00100','01010','10001')
+        'P' = @('11110','10001','10001','11110','10000','10000')
+        'L' = @('10000','10000','10000','10000','10000','11111')
         'O' = @('01110','10001','10001','10001','10001','01110')
-        'N' = @('10001','11001','10101','10011','10001','10001')
+        'I' = @('11111','00100','00100','00100','00100','11111')
+        'T' = @('11111','00100','00100','00100','00100','00100')
         'A' = @('01110','10001','10001','11111','10001','10001')
+        'R' = @('11110','10001','10001','11110','10100','10010')
+        'C' = @('01111','10000','10000','10000','10000','01111')
         ' ' = @('00000','00000','00000','00000','00000','00000')
-        'V' = @('10001','10001','10001','10001','01010','00100')
     }
-    $grad = @( @(0,255,200), @(0,220,255), @(60,160,255), @(120,100,255), @(190,70,255), @(255,70,200) )
-    $blk = [string][char]0x2588 * 2
+    $grad = @( @(110,0,0), @(145,0,0), @(180,0,0), @(215,8,8), @(242,22,22), @(255,50,50) )
+    $banner = 'EXPLOIT ARC'
+    $b = [string][char]0x2588
+    $unit = 2
+    try { if ((($banner.Length * 12) + 2) -gt [Console]::WindowWidth) { $unit = 1 } } catch { }
+    $cell = $b * $unit
+    $gap = ' ' * $unit
     for ($row = 0; $row -lt 6; $row++) {
         $line = ''
-        foreach ($ch in 'PERSONA V'.ToCharArray()) {
+        foreach ($ch in $banner.ToCharArray()) {
             $glyph = $font[[string]$ch]
             if ($null -eq $glyph) { $glyph = $font[' '] }
-            $line += ($glyph[$row] -replace '1', $blk -replace '0', '  ') + '  '
+            $line += ($glyph[$row] -replace '1', $cell -replace '0', $gap) + $gap
         }
         $c = $grad[$row]
         Write-Host ("  ${E}[38;2;{0};{1};{2}m{3}${P_R}" -f $c[0], $c[1], $c[2], $line)
     }
     Write-Host ''
-    Write-Host "  ${P_DIM}$Persona · persona kit for OpenCode${P_R}"
+    Write-Host "  ${P_DIM}$Persona - persona kit for OpenCode${P_R}"
     Write-Host ''
 }
 

@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title PERSONA V - OpenCode persona kit
+title EXPLOIT ARC - OpenCode persona kit
 
 set "KIT_ROOT=%~dp0"
 if "%KIT_ROOT:~-1%"=="\" set "KIT_ROOT=%KIT_ROOT:~0,-1%"

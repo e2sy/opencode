@@ -40,14 +40,14 @@ while IFS= read -r rel; do
     esac
 done < "$BACKUP_DIR/manifest.list"
 # fresh-machine: no manifest entry at all for these dirs — remove kit files
-for f in v vault scout; do rm -f "$OCHOME/agents/$f.md" "$OCHOME/agent/$f.md"; done
-for c in vkey vbench; do rm -f "$OCHOME/commands/$c.md" "$OCHOME/command/$c.md"; done
+for f in v scout vault forge probe warden; do rm -f "$OCHOME/agents/$f.md" "$OCHOME/agent/$f.md"; done
+for c in vkey vbench vship vfast vplan vreview vfix vmap; do rm -f "$OCHOME/commands/$c.md" "$OCHOME/command/$c.md"; done
 rm -f "$OCHOME/persona/AGENTS.md"
 rmdir "$OCHOME/persona" "$OCHOME/agents" "$OCHOME/commands" 2>/dev/null || true
 
 # kit-created global AGENTS.md (no pre-install backup): remove only if verifiably ours
 if [ ! -e "$BACKUP_DIR/AGENTS.md" ] && [ -f "$OCHOME/AGENTS.md" ]; then
-    if grep -q "the carrier" "$OCHOME/AGENTS.md" 2>/dev/null; then
+    if grep -qE "the carrier|the bench" "$OCHOME/AGENTS.md" 2>/dev/null; then
         rm -f "$OCHOME/AGENTS.md"
         printf '  [removed] AGENTS.md (kit-created, no pre-install backup)\n'
     fi
@@ -68,7 +68,7 @@ if cfg.get("default_agent") == "v":
 for key in ("agents",):
     a = cfg.get(key)
     if isinstance(a, dict):
-        for gid in ("v", "vault", "scout"):
+        for gid in ("v", "scout", "vault", "forge", "probe", "warden"):
             if gid in a: del a[gid]; changed = True
         if not a: del cfg[key]; changed = True
 instr = cfg.get("instructions")

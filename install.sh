@@ -33,10 +33,16 @@ msg "backup -> $BACKUP_DIR"
 
 # --- 2. persona files (dual dir cover: agents/ is canonical, agent/ legacy) ---
 install -d "$OCHOME/agents" "$OCHOME/commands" "$OCHOME/persona"
-for f in v vault scout; do
-    install -m 644 "$KIT_ROOT/persona/$f.md" "$OCHOME/agents/$f.md"
+agent_count=0
+for src in "$KIT_ROOT"/persona/*.md; do
+    [ -e "$src" ] || continue
+    f="$(basename "$src" .md)"
+    [ "$f" = "AGENTS" ] && continue
+    install -m 644 "$src" "$OCHOME/agents/$f.md"
+    [ -d "$OCHOME/agent" ] && cp "$OCHOME/agents/$f.md" "$OCHOME/agent/$f.md"
+    agent_count=$((agent_count + 1))
 done
-[ -d "$OCHOME/agent" ] && for f in v vault scout; do cp "$OCHOME/agents/$f.md" "$OCHOME/agent/$f.md"; done
+msg "agents installed: $agent_count"
 
 # global AGENTS.md: install if missing; operator edits respected
 if [ "$FORCE_AGENTS_MD" = "1" ] || [ ! -f "$OCHOME/AGENTS.md" ]; then
@@ -48,11 +54,15 @@ fi
 cp "$KIT_ROOT/persona/AGENTS.md" "$OCHOME/persona/AGENTS.md"
 
 # --- 3. commands ---
-for c in vkey vbench; do
-    install -m 644 "$KIT_ROOT/commands/$c.md" "$OCHOME/commands/$c.md"
+cmd_count=0
+for src in "$KIT_ROOT"/commands/*.md; do
+    [ -e "$src" ] || continue
+    c="$(basename "$src" .md)"
+    install -m 644 "$src" "$OCHOME/commands/$c.md"
     [ -d "$OCHOME/command" ] && cp "$OCHOME/commands/$c.md" "$OCHOME/command/$c.md"
+    cmd_count=$((cmd_count + 1))
 done
-msg "agents + commands installed"
+msg "commands installed: $cmd_count"
 
 # --- 4. config merge ---
 FRAG="$OCHOME/.persona-v.fragment.json"
